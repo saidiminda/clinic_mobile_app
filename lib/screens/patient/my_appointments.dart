@@ -48,6 +48,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen>
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: Colors.white,
+          labelColor: Colors.white,
           tabs: const [
             Tab(text: 'Upcoming'),
             Tab(text: 'Completed'),
@@ -65,17 +66,27 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen>
             controller: _tabController,
             children: [
               _buildAppointmentList(
-                provider.appointments.where((a) =>
-                    ['scheduled', 'waiting', 'called', 'checked_in'].contains(a.status)).toList(),
+                provider.appointments
+                    .where((a) => [
+                          'scheduled',
+                          'waiting',
+                          'called',
+                          'checked_in'
+                        ].contains(a.status))
+                    .toList(),
                 emptyMessage: 'No upcoming appointments',
               ),
               _buildAppointmentList(
-                provider.appointments.where((a) => a.status == 'completed').toList(),
+                provider.appointments
+                    .where((a) => a.status == 'completed')
+                    .toList(),
                 emptyMessage: 'No completed appointments',
               ),
               _buildAppointmentList(
-                provider.appointments.where((a) =>
-                    ['cancelled', 'no_show', 'rescheduled'].contains(a.status)).toList(),
+                provider.appointments
+                    .where((a) => ['cancelled', 'no_show', 'rescheduled']
+                        .contains(a.status))
+                    .toList(),
                 emptyMessage: 'No cancelled appointments',
               ),
             ],
@@ -92,11 +103,13 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.calendar_today_outlined, size: 70, color: AppTheme.textSecondary),
+            const Icon(Icons.calendar_today_outlined,
+                size: 70, color: AppTheme.textSecondary),
             const SizedBox(height: 15),
             Text(
               emptyMessage,
-              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 16),
+              style:
+                  const TextStyle(color: AppTheme.textSecondary, fontSize: 16),
             ),
           ],
         ),
@@ -137,7 +150,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen>
 
   Future<void> _cancelAppointment(AppointmentModel appointment) async {
     final reasonController = TextEditingController();
-    
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -157,7 +170,8 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen>
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.dangerColor),
+            style:
+                ElevatedButton.styleFrom(backgroundColor: AppTheme.dangerColor),
             child: const Text('Cancel Appointment'),
           ),
         ],
@@ -175,7 +189,9 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result['message'] ?? 'Appointment cancelled'),
-            backgroundColor: result['success'] ? AppTheme.successColor : AppTheme.dangerColor,
+            backgroundColor: result['success']
+                ? AppTheme.successColor
+                : AppTheme.dangerColor,
           ),
         );
       }
@@ -225,7 +241,8 @@ class _AppointmentDetailSheet extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: AppTheme.primaryColor,
                       borderRadius: BorderRadius.circular(10),
@@ -241,9 +258,10 @@ class _AppointmentDetailSheet extends StatelessWidget {
                   ),
                   const Spacer(),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withOpacity(0.1),
+                      color: AppTheme.primaryColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -261,22 +279,31 @@ class _AppointmentDetailSheet extends StatelessWidget {
               // Details
               _buildDetailRow(Icons.person, 'Doctor',
                   'Dr. ${appointment.doctor?.name ?? 'N/A'}'),
-              _buildDetailRow(Icons.calendar_today, 'Date',
-                  DateFormat('EEEE, MMM d, yyyy').format(appointment.appointmentDate)),
+              _buildDetailRow(
+                  Icons.calendar_today,
+                  'Date',
+                  DateFormat('EEEE, MMM d, yyyy')
+                      .format(appointment.appointmentDate)),
               _buildDetailRow(Icons.access_time, 'Time',
                   DateFormat('hh:mm a').format(appointment.appointmentDate)),
-              _buildDetailRow(Icons.medical_services, 'Type',
-                  appointment.appointmentType.replaceAll('_', ' ').toUpperCase()),
-              _buildDetailRow(Icons.priority_high, 'Priority',
-                  appointment.priorityLabel),
-              
-              if (appointment.symptoms != null && appointment.symptoms!.isNotEmpty)
+              _buildDetailRow(
+                  Icons.medical_services,
+                  'Type',
+                  appointment.appointmentType
+                      .replaceAll('_', ' ')
+                      .toUpperCase()),
+              _buildDetailRow(
+                  Icons.priority_high, 'Priority', appointment.priorityLabel),
+
+              if (appointment.symptoms != null &&
+                  appointment.symptoms!.isNotEmpty)
                 _buildDetailRow(Icons.medical_information, 'Symptoms',
                     appointment.symptoms!),
-              
+
               if (appointment.reasonForVisit != null &&
                   appointment.reasonForVisit!.isNotEmpty)
-                _buildDetailRow(Icons.info, 'Reason', appointment.reasonForVisit!),
+                _buildDetailRow(
+                    Icons.info, 'Reason', appointment.reasonForVisit!),
 
               if (appointment.queuePosition != null)
                 _buildDetailRow(Icons.format_list_numbered, 'Queue Position',
